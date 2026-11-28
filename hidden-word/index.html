@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="히든 워드 — 6개 봉투, 유사도 힌트, 1:1 AI 대전 단어 심리전">
+<title>히든 워드 · HIDDEN WORD</title>
+<style>
+:root{
+  --bg:#04060d; --bg2:#0a1122; --bg3:#131d35;
+  --gold:#d8b26a; --gold-l:#f6e8c1; --gold-d:#a8802e;
+  --line:rgba(216,178,106,.2); --line2:rgba(216,178,106,.36);
+  --text:#ece6d8; --dim:#939bb0; --dim2:#5d6478;
+  --red:#e2705f; --green:#5fd0a0; --amber:#e0b25f;
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;}
+body{
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;
+  overscroll-behavior:none;touch-action:manipulation;
+  background:
+    radial-gradient(120% 68% at 50% -10%, rgba(216,178,106,.18) 0%, rgba(216,178,106,0) 48%),
+    radial-gradient(90% 55% at 50% 110%, rgba(58,86,160,.18) 0%, rgba(0,0,0,0) 60%),
+    linear-gradient(180deg,#0c1428 0%, #070b16 48%, #03050b 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 82% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+}
+#app{
+  position:relative;z-index:1;
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;
+  display:flex;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+}
+/* ---------- top bar ---------- */
+#topbar{
+  flex:0 0 auto;height:54px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(10,17,34,.9),rgba(10,17,34,0));
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.brand{
+  font-family:Georgia,"Times New Roman",serif;font-size:12px;letter-spacing:.34em;
+  color:var(--gold);font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.brand b{color:var(--gold-l);font-weight:600}
+.brand .dia{font-size:8px;color:var(--gold-d);letter-spacing:0}
+.meta{display:flex;align-items:center;gap:7px}
+.tag{
+  font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--gold-l);
+  border:1px solid var(--line2);border-radius:999px;padding:4px 8px;background:rgba(216,178,106,.07);
+  white-space:nowrap;
+}
+.chip{
+  font-size:12px;font-weight:800;color:var(--gold-l);font-variant-numeric:tabular-nums;
+  padding:4px 9px;border-radius:999px;background:rgba(216,178,106,.12);border:1px solid var(--line);
+  white-space:nowrap;
+}
+.icon-btn{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--gold);
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.icon-btn:active{transform:scale(.92)}
+/* ---------- screen ---------- */
+#screen{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:20px 18px 30px;
+}
+.screen{animation:fadeUp .34s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.kick{
+  font-family:Georgia,serif;font-size:10px;letter-spacing:.28em;color:var(--gold-d);
+  text-transform:uppercase;margin:0 0 9px;
+}
+h1.big{
+  font-size:31px;line-height:1.18;margin:0 0 12px;letter-spacing:-.02em;font-weight:800;
+  background:linear-gradient(180deg,#fff9ea 0%,#f0dbab 55%,#c9a55c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+h1.big .lt{font-family:Georgia,serif;font-weight:400;font-size:15px;letter-spacing:.3em;display:block;
+  color:var(--gold-d);-webkit-text-fill-color:var(--gold-d);margin-top:8px;}
+h2.h2{font-size:21px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;color:#f4eedf}
+.lead{font-size:13.5px;line-height:1.7;color:var(--dim);margin:0 0 18px}
+.lead b{color:var(--gold-l);font-weight:700}
+.rule-hr{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:18px 0;border:0}
+.card{
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  padding:15px 15px;
+}
+.card + .card{margin-top:10px}
+.card.gold{border-color:var(--line2);background:linear-gradient(180deg,rgba(216,178,106,.13),rgba(216,178,106,.035))}
+.card-t{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--gold);margin:0 0 9px}
+.card p{margin:0;font-size:12.5px;line-height:1.65;color:var(--dim)}
+.card p b{color:var(--gold-l)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(216,178,106,.12)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--dim)}
+.kv b{color:#f2ead8;font-variant-numeric:tabular-nums}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;
+  border-radius:14px;border:1px solid rgba(216,178,106,.34);
+  background:linear-gradient(180deg,rgba(33,47,78,.95),rgba(16,24,44,.95));
+  color:var(--gold-l);font-size:15.5px;font-weight:800;letter-spacing:.01em;cursor:pointer;
+  font-family:inherit;transition:transform .12s ease,filter .12s ease;
+}
+.btn + .btn{margin-top:9px}
+.btn:active{transform:scale(.985)}
+.btn.primary{
+  background:linear-gradient(135deg,#f4e2b4 0%,#dcb96e 42%,#bf9440 100%);
+  color:#20180a;border-color:rgba(255,246,222,.6);
+  box-shadow:0 8px 22px rgba(201,162,79,.24),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn.ghost{background:rgba(255,255,255,.03);color:var(--dim)}
+.btn[disabled]{opacity:.42;pointer-events:none}
+.btn.small{height:44px;font-size:14px;border-radius:12px}
+.btn .sub{font-size:11px;font-weight:700;opacity:.72;letter-spacing:.02em}
+/* ---------- home ---------- */
+.home-hero{padding:18px 0 6px;text-align:left}
+.seal{
+  width:64px;height:64px;border-radius:50%;margin-bottom:18px;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,#f7e7bd,#d3ab5d 46%,#8f6a25 100%);
+  color:#241a06;font-family:Georgia,serif;font-weight:700;font-size:24px;letter-spacing:.02em;
+  box-shadow:0 8px 26px rgba(201,162,79,.35),inset 0 0 0 3px rgba(255,247,225,.35),inset 0 0 0 6px rgba(90,64,16,.25);
+  animation:sealIn .8s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes sealIn{from{opacity:0;transform:scale(.7) rotate(-14deg)}to{opacity:1;transform:none}}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 18px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:rgba(255,255,255,.03)}
+.stat .n{font-size:17px;font-weight:800;color:var(--gold-l);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .l{font-size:10px;letter-spacing:.1em;color:var(--dim2);margin-top:3px;font-weight:700}
+.best-line{font-size:11.5px;color:var(--dim2);text-align:center;margin-top:14px;letter-spacing:.02em}
+.best-line b{color:var(--gold)}
+/* ---------- envelopes ---------- */
+.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.env{
+  position:relative;aspect-ratio:1/1.06;border-radius:13px;padding:0;cursor:pointer;
+  border:1px solid rgba(216,178,106,.32);
+  background:
+    linear-gradient(155deg,rgba(38,52,84,.95) 0%,rgba(19,28,50,.98) 55%,rgba(12,18,34,1) 100%);
+  box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);
+  font-family:inherit;color:var(--gold-l);overflow:hidden;
+  transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.env::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:52%;
+  background:linear-gradient(180deg,rgba(216,178,106,.12),rgba(216,178,106,0));
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  border-bottom:1px solid rgba(216,178,106,.14);pointer-events:none;
+}
+.env::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 40% at 50% 34%,rgba(246,232,193,.1),transparent 70%);
+}
+.env:active{transform:scale(.972)}
+.env .num{
+  position:relative;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-family:Georgia,serif;font-size:13px;font-weight:700;color:#241a06;
+  background:radial-gradient(circle at 34% 28%,#f6e6bb,#d0a755 55%,#906a25);
+  box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,248,228,.3);
+  margin-top:12px;
+}
+.env .q{position:relative;z-index:2;font-family:Georgia,serif;font-size:22px;color:rgba(246,232,193,.5)}
+.env .lbl{position:relative;z-index:2;font-size:8.5px;letter-spacing:.24em;color:rgba(216,178,106,.5);font-family:Georgia,serif}
+.env.open{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,178,106,.5),0 10px 26px rgba(201,162,79,.22);transform:translateY(-2px)}
+.env.open .q{opacity:.25}
+.env .topic{position:relative;z-index:2;font-size:13px;font-weight:800;color:var(--gold-l)}
+.env .cnt{position:relative;z-index:2;font-size:10px;color:var(--dim)}
+.env-pick{animation:envFlash .5s ease}
+@keyframes envFlash{0%{filter:brightness(1)}40%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+/* ---------- word pick ---------- */
+.topic-band{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid var(--line2);border-radius:12px;padding:10px 13px;margin-bottom:14px;
+  background:linear-gradient(120deg,rgba(216,178,106,.14),rgba(216,178,106,.03));
+}
+.topic-band .t{font-size:14px;font-weight:800;color:var(--gold-l)}
+.topic-band .s{font-size:10px;letter-spacing:.16em;color:var(--gold-d);font-family:Georgia,serif}
+.words{display:flex;flex-direction:column;gap:9px}
+.word{
+  display:flex;align-items:center;gap:12px;height:60px;padding:0 15px;border-radius:13px;cursor:pointer;
+  border:1px solid rgba(216,178,106,.24);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  color:#f2ead8;font-family:inherit;font-size:18px;font-weight:800;letter-spacing:-.01em;
+  transition:transform .12s ease,border-color .16s ease,background .16s ease;
+  text-align:left;
+}
+.word:active{transform:scale(.985)}
+.word .ix{
+  width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;
+  font-family:Georgia,serif;font-size:11px;font-weight:700;color:var(--gold);
+  border:1px solid var(--line);background:rgba(216,178,106,.08);
+}
+.word .hint{font-size:10px;color:var(--dim2);margin-left:auto;font-weight:600;letter-spacing:.06em}
+.word.sel{border-color:var(--gold);background:linear-gradient(120deg,rgba(216,178,106,.24),rgba(216,178,106,.06))}
+.word:disabled{opacity:.34}
+/* ---------- generic pieces ---------- */
+.step{
+  display:inline-flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  color:var(--gold);border:1px solid var(--line2);border-radius:999px;padding:5px 10px;
+  background:rgba(216,178,106,.07);margin-bottom:12px;
+}
+.step .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.secret{
+  position:relative;border-radius:16px;padding:16px 16px 14px;margin-bottom:14px;overflow:hidden;
+  border:1px solid rgba(216,178,106,.42);
+  background:
+    radial-gradient(80% 120% at 12% 0%,rgba(216,178,106,.22),rgba(216,178,106,0) 60%),
+    linear-gradient(180deg,rgba(24,34,60,.96),rgba(12,18,34,.98));
+  box-shadow:0 10px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.secret .lb{font-size:9.5px;letter-spacing:.2em;color:var(--gold-d);font-weight:800;font-family:Georgia,serif;margin-bottom:6px}
+.secret .w{font-size:27px;font-weight:800;letter-spacing:-.01em;color:#fff8e6}
+.secret .meta2{font-size:11px;color:var(--dim);margin-top:6px}
+.secret .meta2 b{color:var(--gold-l)}
+.secret::after{
+  content:"HIDDEN";position:absolute;right:12px;top:10px;font-family:Georgia,serif;
+  font-size:8.5px;letter-spacing:.32em;color:rgba(216,178,106,.28);
+}
+.hint-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+.hint-row{
+  border:1px solid rgba(216,178,106,.16);border-radius:11px;padding:9px 12px 10px;
+  background:rgba(255,255,255,.035);animation:pop .26s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.hint-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.hint-word{font-size:14.5px;font-weight:800;color:#f4eedf;letter-spacing:-.01em;word-break:break-all}
+.hint-word .n{font-family:Georgia,serif;font-size:9.5px;color:var(--dim2);margin-right:6px;letter-spacing:.1em}
+.pct{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--amber);flex:0 0 auto}
+.pct.hot{color:var(--gold-l)}
+.pct.danger{color:var(--red)}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .55s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,#7d6a3f,#d8b26a);}
+.bar i.hot{background:linear-gradient(90deg,#d8b26a,#f6e8c1)}
+.bar i.danger{background:linear-gradient(90deg,#b4632f,#e2705f)}
+.note{font-size:11.5px;color:var(--dim2);line-height:1.6;margin:10px 0 0;text-align:center}
+.note.warn{color:var(--red)}
+.count-row{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px}
+.count-row .k{font-size:11px;letter-spacing:.1em;color:var(--dim2);font-weight:800}
+.pips{display:flex;gap:4px}
+.pip{width:14px;height:4px;border-radius:99px;background:rgba(255,255,255,.12)}
+.pip.on{background:var(--gold)}
+.pip.used{background:rgba(216,178,106,.35)}
+.field{display:flex;gap:8px}
+.field input{
+  flex:1;min-width:0;height:50px;border-radius:12px;padding:0 14px;
+  border:1px solid rgba(216,178,106,.28);background:rgba(255,255,255,.05);color:#f6f0e2;
+  font-family:inherit;font-size:16px;font-weight:700;outline:none;letter-spacing:-.01em;
+  -webkit-appearance:none;appearance:none;
+}
+.field input::placeholder{color:var(--dim2);font-weight:600;font-size:14px}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,178,106,.12)}
+.field .btn{width:auto;flex:0 0 auto;padding:0 18px;height:50px}
+.field .btn .sub{display:none}
+.ai-hints{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ai-hint{
+  border:1px solid rgba(216,178,106,.24);border-radius:13px;padding:12px 13px;
+  background:linear-gradient(140deg,rgba(216,178,106,.11),rgba(255,255,255,.02));
+  animation:pop .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.ai-hint .k{font-size:9px;letter-spacing:.16em;color:var(--gold-d);font-weight:800;margin-bottom:5px;font-family:Georgia,serif}
+.ai-hint .w{font-size:17px;font-weight:800;color:#fff8e6;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ai-hint .w span{font-size:13px;color:var(--amber);font-variant-numeric:tabular-nums}
+.ai-hint.cur{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,178,106,.45),0 8px 20px rgba(0,0,0,.3)}
+.ai-hint.dim{opacity:.62}
+.guess-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(216,178,106,.12);font-size:13px}
+.guess-row:last-child{border-bottom:0}
+.guess-row .w{font-weight:800;color:#efe6d2;word-break:break-all}
+.guess-row .p{font-variant-numeric:tabular-nums;font-weight:800;color:var(--amber);flex:0 0 auto}
+.guess-row.bad .p{color:var(--dim)}
+.verdict{text-align:center;padding:16px 8px 6px}
+.verdict .marks{font-size:34px;line-height:1;margin-bottom:10px;animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.verdict .t{font-size:24px;font-weight:800;letter-spacing:-.01em;color:#fff8e6;margin:0 0 6px}
+.verdict .s{font-size:13px;color:var(--dim);margin:0}
+.verdict .gain{
+  display:inline-block;margin-top:14px;font-size:15px;font-weight:800;color:#241a06;
+  background:linear-gradient(135deg,#f4e2b4,#d8b26a);border-radius:99px;padding:7px 16px;
+  font-variant-numeric:tabular-nums;
+}
+.verdict .gain.zero{background:rgba(255,255,255,.07);color:var(--dim)}
+.verdict .gain.lose{background:rgba(226,112,95,.16);color:#f0a196}
+.reveal{
+  border:1px dashed rgba(216,178,106,.45);border-radius:11px;padding:10px 12px;margin-top:10px;
+  background:rgba(216,178,106,.08);font-size:12px;color:var(--gold-l);line-height:1.55;
+}
+.reveal b{color:#fff8e6}
+.scoreline{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:6px 0 2px}
+.scoreline .n{font-size:46px;font-weight:800;line-height:1;color:#fff8e6;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff9ea,#e2c07a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.scoreline .u{font-size:13px;color:var(--gold);font-weight:800;padding-bottom:6px}
+.grade{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--gold);font-family:Georgia,serif;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tchip{
+  font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:99px;letter-spacing:.02em;
+  border:1px solid rgba(216,178,106,.2);background:rgba(255,255,255,.03);color:var(--dim);
+}
+.tchip.on{border-color:var(--gold);color:#241a06;background:linear-gradient(135deg,#f0d9a4,#d8b26a)}
+.tchip.done{opacity:.5;text-decoration:line-through}
+/* ---------- modal ---------- */
+#modal{
+  position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(3,5,11,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+#modal.show{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;
+  border-radius:20px 20px 0 0;border:1px solid var(--line2);border-bottom:0;
+  background:linear-gradient(180deg,#111a30,#080d18);
+  box-shadow:0 -10px 40px rgba(0,0,0,.6);
+  animation:sheetUp .32s cubic-bezier(.2,.8,.2,1) both;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.sheet-head .t{font-size:15px;font-weight:800;color:var(--gold-l);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sheet-body{padding:16px 18px 4px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
+.sheet-foot{padding:12px 18px 0;flex:0 0 auto}
+.rule-sec{margin-bottom:18px}
+.rule-sec h3{font-size:12px;letter-spacing:.12em;color:var(--gold);margin:0 0 8px;font-weight:800;font-family:Georgia,serif}
+.rule-sec p{font-size:13px;line-height:1.72;color:#c6cddd;margin:0 0 7px}
+.rule-sec p b{color:var(--gold-l)}
+.rule-sec ul{margin:0;padding-left:16px}
+.rule-sec li{font-size:12.5px;line-height:1.8;color:#c6cddd}
+.rule-sec li b{color:var(--gold-l)}
+.rtable{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12.5px}
+.rtable th,.rtable td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(216,178,106,.14);color:#c6cddd}
+.rtable th{font-size:10px;letter-spacing:.1em;color:var(--gold-d);font-weight:800}
+.rtable td b{color:var(--gold-l);font-variant-numeric:tabular-nums}
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  z-index:60;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:700;
+  background:rgba(20,28,48,.96);border:1px solid var(--line2);color:var(--gold-l);
+  opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- overlay ---------- */
+#overlay{
+  position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+  background:rgba(3,5,11,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+#overlay.show{display:flex;animation:fadein .2s ease}
+.ring{
+  width:58px;height:58px;border-radius:50%;border:1px solid rgba(216,178,106,.2);
+  border-top-color:var(--gold);animation:spin 1s linear infinite;position:relative;
+}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(216,178,106,.22);border-bottom-color:var(--gold-l);animation:spin 1.6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#overlay .ot{font-size:13px;letter-spacing:.14em;color:var(--gold-l);font-weight:800}
+#overlay .os{font-size:11.5px;color:var(--dim2);margin-top:-8px}
+@media (max-height:700px){
+  #screen{padding-top:14px}
+  h1.big{font-size:27px}
+  .secret .w{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">HIDDEN <b>WORD</b><span class="dia">◆</span></div>
+    <div class="meta">
+      <span class="tag" id="roundTag">ROUND 1</span>
+      <span class="chip" id="scoreChip">0점</span>
+      <button class="icon-btn" id="ruleBtn" aria-label="규칙">?</button>
+    </div>
+  </header>
+  <main id="screen"></main>
+</div>
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="t">◆ 게임 규칙</div>
+      <button class="icon-btn" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="modalBody"></div>
+    <div class="sheet-foot"><button class="btn ghost small" id="modalOk">닫기</button></div>
+  </div>
+</div>
+<div id="overlay">
+  <div class="ring"></div>
+  <div class="ot" id="ovT">AI가 추리하고 있습니다</div>
+  <div class="os" id="ovS">당신의 힌트를 해석하는 중…</div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* 런타임 오류 수집 (페이지 내 모니터링용) */
+window.__errs = [];
+window.addEventListener("error", function(e){ try{ window.__errs.push("error: " + e.message + " @" + e.lineno); }catch(_){} });
+window.addEventListener("unhandledrejection", function(e){ try{ window.__errs.push("rejection: " + e.reason); }catch(_){} });
+/* =======================================================================
+   히든 워드 — 데블스 플랜 스타일 1:1 AI 대전
+   단일 파일 / 외부 리소스 없음
+   ======================================================================= */
+
+/* ---------------------------- 데이터셋 ---------------------------- */
+/* [타겟 단어, 주제, {연관어: 유사도}] — 고/중/저 연관어, 상위어, 반의어, 문맥어 포함 */
+var RAW = [
+/* 과일 */
+["사과","과일",{"배":87,"복숭아":80,"포도":76,"딸기":74,"수박":66,"바나나":64,"과일":80,"사과나무":78,"주스":62,"껍질":52,"파이":56,"빨갛다":50,"가을":38,"과수원":60,"씨앗":46,"샐러드":40}],
+["바나나","과일",{"포도":70,"복숭아":68,"사과":64,"딸기":64,"수박":60,"과일":76,"원숭이":58,"껍질":54,"노랗다":56,"열대":60,"우유":44,"바나나우유":50,"길다":40,"과일가게":38}],
+["수박","과일",{"참외":84,"멜론":80,"포도":68,"사과":66,"딸기":60,"복숭아":58,"바나나":56,"과일":72,"여름":68,"시원하다":58,"씨앗":54,"초록":48,"줄무늬":44,"과일가게":36}],
+["포도","과일",{"딸기":78,"사과":76,"복숭아":70,"바나나":70,"수박":68,"과일":76,"와인":62,"송이":60,"보라색":56,"포도주스":46,"넝쿨":48,"샤인머스캣":70,"알":50}],
+["딸기","과일",{"포도":78,"사과":74,"복숭아":72,"바나나":64,"수박":60,"과일":74,"케이크":50,"잼":46,"빨갛다":58,"봄":52,"우유":40,"딸기우유":48,"농장":44}],
+["복숭아","과일",{"사과":80,"딸기":72,"포도":70,"바나나":66,"수박":58,"과일":72,"분홍":52,"털":44,"여름":50,"백도":62,"황도":60,"과일가게":36}],
+/* 동물 */
+["호랑이","동물",{"사자":86,"표범":80,"고양이":70,"곰":66,"늑대":64,"맹수":68,"줄무늬":56,"동물원":54,"산":48,"동물":74,"포효":56,"수염":40}],
+["코끼리","동물",{"코":74,"상아":70,"사자":64,"아프리카":52,"크다":58,"회색":46,"동물원":56,"동물":74,"무리":40,"기린":66}],
+["펭귄","동물",{"남극":78,"얼음":70,"조류":64,"날지못하다":60,"바다":48,"동물원":52,"동물":72,"뒤뚱":48,"북극":50,"극지":46}],
+["고양이","동물",{"강아지":80,"개":70,"호랑이":70,"야옹":62,"수염":48,"애완동물":70,"새끼":54,"집":36,"동물":72,"사료":44}],
+["독수리","동물",{"매":80,"새":72,"하늘":52,"날개":58,"사냥":68,"부리":60,"조류":64,"동물":70,"높이":42,"둥지":46}],
+["돌고래","동물",{"고래":76,"바다":62,"수족관":50,"똑똑하다":56,"물고기":58,"동물":72,"점프":46,"경주":36,"지느러미":50}],
+/* 음식 */
+["김치","음식",{"라면":74,"떡볶이":70,"배추":72,"발효":60,"매운맛":58,"반찬":56,"한국":64,"음식":72,"고춧가루":48,"냉장고":38,"찌개":60}],
+["라면","음식",{"김치":74,"떡볶이":72,"짜장면":78,"우동":70,"치킨":64,"국물":58,"컵라면":70,"계란":44,"음식":70,"야식":58,"면":66}],
+["피자","음식",{"햄버거":76,"치킨":70,"파스타":70,"이탈리아":62,"치즈":64,"음식":70,"콜라":38,"오븐":40,"도우":52,"배달":46}],
+["초밥","음식",{"회":76,"일본":70,"연어":60,"밥":52,"광어":48,"젓가락":38,"음식":70,"라면":48,"와사비":52,"김":44}],
+["치킨","음식",{"피자":70,"햄버거":70,"라면":62,"후라이드":64,"양념치킨":68,"맥주":58,"음식":70,"배달":58,"떡볶이":56}],
+["떡볶이","음식",{"분식":76,"라면":72,"김치":68,"순대":74,"매운맛":62,"국물":48,"치킨":56,"음식":70,"쫄면":58}],
+/* 탈것 */
+["자동차","탈것",{"버스":76,"트럭":64,"자전거":60,"기차":58,"운전":68,"바퀴":54,"도로":58,"탈것":72,"핸들":40,"주차":52}],
+["비행기","탈것",{"항공기":95,"공항":72,"헬리콥터":66,"하늘":56,"날개":48,"여행":62,"승무원":46,"기차":56,"탈것":72,"이륙":54,"기장":44}],
+["자전거","탈것",{"오토바이":74,"자동차":60,"바퀴":58,"페달":54,"헬멧":38,"탈것":68,"도로":46,"두발":36,"자전거도로":48}],
+["기차","탈것",{"열차":95,"지하철":80,"버스":72,"자동차":58,"비행기":56,"역":60,"선로":52,"칸":44,"탈것":72,"철도":54}],
+["배","탈것",{"선박":84,"요트":72,"항구":58,"바다":50,"선장":42,"탈것":68,"뱃머리":52,"물":40,"낚시":38}],
+["헬리콥터","탈것",{"비행기":66,"프로펠러":56,"하늘":52,"구조":48,"날다":44,"공항":42,"탈것":66,"소음":34}],
+/* 자연 */
+["바다","자연",{"파도":72,"해변":70,"강":66,"산":62,"물고기":46,"소금":42,"수평선":52,"자연":74,"하늘":52,"섬":52}],
+["산","자연",{"등산":78,"계곡":64,"강":62,"바다":60,"숲":68,"봉우리":60,"바위":48,"정상":56,"자연":74,"구름":48}],
+["강","자연",{"호수":78,"계곡":66,"바다":66,"산":62,"다리":50,"물":52,"낚시":44,"자연":72,"시냇물":66}],
+["구름","자연",{"하늘":70,"비":60,"무지개":56,"안개":54,"흐리다":48,"날씨":62,"자연":66,"뭉게구름":58,"비행기":34}],
+["무지개","자연",{"비":56,"하늘":54,"일곱빛깔":60,"색깔":52,"구름":56,"자연":62,"무지개빛":46,"소원":36}],
+["화산","자연",{"용암":76,"분화":68,"산":60,"재":46,"뜨거움":44,"자연":66,"제주":34,"폭발":52}],
+/* 도구·전자 */
+["스마트폰","도구·전자",{"휴대폰":92,"노트북":64,"배터리":50,"액정":46,"문자":54,"유튜브":38,"도구":68,"인터넷":42,"손":48,"충전":44}],
+["노트북","도구·전자",{"컴퓨터":82,"스마트폰":64,"키보드":58,"모니터":54,"책상":42,"도구":68,"가방":34,"타자":44,"충전기":44}],
+["망치","도구·전자",{"해머":95,"못":72,"톱":72,"공구":78,"드라이버":66,"두드리다":58,"나무":44,"도구":70,"손":44,"수리":48}],
+["가위","도구·전자",{"칼":72,"톱":62,"자르다":62,"종이":48,"도구":68,"손":44,"풀":40,"머리카락":36}],
+["냉장고","도구·전자",{"냉동실":70,"전자레인지":68,"가전제품":80,"부엌":60,"얼음":44,"도구":66,"우유":34,"김치":38}],
+["선풍기","도구·전자",{"에어컨":76,"바람":58,"날개":44,"여름":52,"가전제품":62,"도구":62,"시원하다":48,"모터":34}],
+/* 장소 */
+["병원","장소",{"약국":76,"의사":70,"간호사":64,"응급실":66,"치료":52,"진찰":44,"장소":70,"아프다":34}],
+["학교","장소",{"교실":78,"선생님":66,"학생":64,"도서관":56,"수업":54,"급식":38,"장소":70,"공부":42}],
+["도서관","장소",{"책":76,"독서":62,"학교":56,"조용하다":54,"사서":48,"책장":42,"장소":70,"공부":40}],
+["공항","장소",{"비행기":72,"여행":58,"출국":52,"활주로":48,"수하물":42,"장소":70,"입국":42,"면세점":46}],
+["놀이공원","장소",{"롤러코스터":74,"회전목마":74,"놀이기구":72,"아이":48,"에버랜드":54,"장소":70,"축제":38,"줄":28}],
+["카페","장소",{"커피":78,"디저트":62,"음료":44,"스타벅스":54,"장소":70,"케이크":44,"의자":26,"공부":30}],
+/* 스포츠 */
+["축구","스포츠",{"야구":74,"농구":74,"골대":62,"월드컵":68,"스포츠":74,"골키퍼":56,"공":54,"손흥민":52,"운동장":46}],
+["야구","스포츠",{"축구":74,"농구":70,"배트":64,"투수":60,"홈런":58,"스포츠":74,"글러브":54,"공":52,"잠실":42}],
+["농구","스포츠",{"축구":74,"야구":70,"골대":58,"덩크":52,"스포츠":72,"공":52,"림":42,"농구화":38}],
+["수영","스포츠",{"수영장":72,"물":62,"자유형":52,"수영복":48,"물놀이":46,"스포츠":70,"바다":38,"평영":38}],
+["테니스","스포츠",{"라켓":70,"탁구":68,"배드민턴":68,"네트":46,"스포츠":72,"윔블던":46,"공":48}],
+["마라톤","스포츠",{"달리기":76,"육상":82,"완주":48,"체력":42,"결승선":52,"스포츠":72,"수영":44,"코스":44}],
+/* 악기 */
+["피아노","악기",{"건반":74,"기타":70,"바이올린":66,"음악":68,"연주":62,"악기":78,"피아니스트":58,"소나타":46}],
+["기타","악기",{"드럼":74,"피아노":70,"바이올린":62,"밴드":66,"줄":58,"악기":76,"기타리스트":54,"코드":44}],
+["드럼","악기",{"기타":74,"피아노":64,"북":70,"비트":62,"박자":54,"밴드":66,"악기":76,"스틱":40}],
+["바이올린","악기",{"첼로":78,"피아노":66,"기타":62,"현악기":68,"오케스트라":58,"악기":74,"활":44,"바이올리니스트":52}],
+["플루트","악기",{"관악기":72,"트럼펫":68,"피아노":58,"오케스트라":52,"악기":70,"숨":38,"은색":34}],
+["트럼펫","악기",{"플루트":68,"나팔":78,"관악기":72,"재즈":54,"오케스트라":50,"악기":70,"금관":60}],
+/* 감정 */
+["기쁨","감정",{"행복":95,"즐거움":82,"웃음":68,"슬픔":40,"감정":76,"설렘":58,"뿌듯함":58,"눈물":28}],
+["슬픔","감정",{"눈물":74,"우울":70,"울음":68,"기쁨":40,"감정":76,"이별":54,"절망":52,"한숨":44}],
+["분노","감정",{"화":95,"짜증":70,"억울":54,"기쁨":36,"감정":74,"소리지르다":44,"주먹":28,"참다":34}],
+["두려움","감정",{"무서움":88,"공포":95,"불안":72,"용기":38,"감정":74,"어둠":34,"심장":26,"떨림":50}],
+["설렘","감정",{"두근거림":82,"기대":76,"사랑":60,"첫사랑":54,"떨림":58,"기쁨":56,"감정":72,"고백":38}],
+["그리움","감정",{"보고싶다":76,"추억":68,"슬픔":56,"향수":58,"감정":72,"이별":50,"옛날":42,"편지":32}],
+/* 직업 */
+["의사","직업",{"간호사":78,"병원":70,"약사":62,"청진기":58,"수술":54,"직업":74,"환자":50,"가운":48}],
+["선생님","직업",{"교사":94,"학교":72,"학생":58,"가르치다":62,"칠판":46,"직업":72,"교실":48}],
+["요리사","직업",{"셰프":82,"주방":60,"음식":54,"레시피":46,"식당":48,"직업":72,"칼":42}],
+["경찰","직업",{"경찰서":72,"수갑":60,"순찰":54,"범인":48,"소방관":62,"직업":72,"제복":42}],
+["소방관","직업",{"소방서":74,"소방차":70,"구조":56,"불":58,"경찰":62,"직업":72,"호스":32}],
+["가수","직업",{"노래":78,"마이크":62,"무대":56,"아이돌":62,"콘서트":48,"직업":70,"앨범":42}],
+/* 우주 */
+["달","우주",{"태양":76,"별":74,"지구":58,"보름달":68,"우주":70,"밤":52,"은하":54,"우주선":44}],
+["태양","우주",{"달":76,"별":68,"빛":64,"뜨겁다":60,"지구":54,"우주":70,"낮":46,"태양계":62}],
+["별","우주",{"달":74,"태양":68,"밤":58,"반짝이다":54,"은하":68,"우주":70,"별자리":62,"소원":42}],
+["행성","우주",{"지구":70,"태양":64,"위성":62,"궤도":50,"우주":68,"은하":60,"목성":52,"별":58}],
+["은하","우주",{"우주":72,"별":68,"행성":60,"은하수":70,"성운":52,"블랙홀":58,"태양":38}],
+["블랙홀","우주",{"은하":58,"중력":70,"우주":70,"사건의지평선":54,"빛":42,"별":44,"우주선":34}]
+];
+
+/* 주제 간 거리 (0~1) */
+var TD = {
+"과일|음식":0.40,"과일|자연":0.16,"과일|동물":0.10,"과일|장소":0.08,
+"동물|자연":0.52,"동물|음식":0.10,"동물|직업":0.10,"동물|장소":0.12,
+"탈것|도구·전자":0.40,"탈것|장소":0.24,"탈것|자연":0.10,"탈것|스포츠":0.06,
+"도구·전자|음식":0.22,"도구·전자|장소":0.12,"도구·전자|우주":0.10,
+"장소|스포츠":0.30,"장소|직업":0.34,"장소|음식":0.30,"장소|악기":0.16,
+"스포츠|악기":0.06,"스포츠|음식":0.14,"스포츠|직업":0.10,
+"악기|감정":0.18,"악기|직업":0.10,
+"감정|직업":0.05,"감정|자연":0.07,
+"우주|자연":0.32,"직업|음식":0.28
+};
+
+/* ---------------------------- 엔진 ---------------------------- */
+var WORD = {};        /* 단어 -> {t:주제, rel:{}} */
+var TARGETS = [];     /* 타겟 단어 목록 */
+var TOPIC_WORDS = {}; /* 주제 -> [타겟 단어] */
+var IDX = {};         /* 단어 -> {주제: 최대연관도} (연관어 포함) */
+var TOPIC_LIST = [];
+
+(function buildData(){
+  var i, j, w, e, rel, k;
+  for (i = 0; i < RAW.length; i++){
+    w = RAW[i][0]; e = { t: RAW[i][1], rel: RAW[i][2] };
+    WORD[w] = e; TARGETS.push(w);
+    (TOPIC_WORDS[e.t] = TOPIC_WORDS[e.t] || []).push(w);
+    if (TOPIC_LIST.indexOf(e.t) < 0) TOPIC_LIST.push(e.t);
+    k = IDX[w] = IDX[w] || {}; k[e.t] = Math.max(k[e.t] || 0, 99);
+  }
+  for (i = 0; i < RAW.length; i++){
+    w = RAW[i][0]; e = WORD[w]; rel = e.rel;
+    for (j in rel){
+      if (!rel.hasOwnProperty(j)) continue;
+      if (rel[j] < 58) continue;              /* 약한 연관어는 주제 인덱스에 넣지 않음 */
+      k = IDX[j] = IDX[j] || {};
+      k[e.t] = Math.max(k[e.t] || 0, rel[j]);
+    }
+  }
+})();
+
+/* 문자열 정리: 공백/기호 제거, 조사 제거(사전에 있을 때만) */
+var PARTICLES = ["으로","에서","에게","이랑","하고","부터","까지","은","는","이","가","을","를","의","에","도","와","과","랑","로","만","께","처럼"];
+function knownWord(s){
+  if (!s) return false;
+  if (WORD[s]) return true;
+  return !!IDX[s];
+}
+function clean(s){
+  s = String(s == null ? "" : s).trim();
+  s = s.replace(/\s+/g, "").replace(/[·.,!?'"“”‘’()\[\]{}<>~\-_/\\:;|]/g, "").toLowerCase();
+  if (!s) return "";
+  if (!knownWord(s)){
+    for (var i = 0; i < PARTICLES.length; i++){
+      var p = PARTICLES[i];
+      if (s.length > p.length + 1 && s.slice(-p.length) === p){
+        var stem = s.slice(0, -p.length);
+        if (knownWord(stem)) return stem;
+      }
+    }
+  }
+  return s;
+}
+function topicsOf(w){
+  var out = [], k = IDX[w];
+  if (k) for (var t in k) if (k.hasOwnProperty(t)) out.push(t);
+  return out;
+}
+function bigrams(s){
+  var set = {}, i, len = s.length;
+  if (len <= 1){ if (len === 1) set[s] = 1; return set; }
+  for (i = 0; i < len - 1; i++) set[s.substr(i, 2)] = 1;
+  return set;
+}
+function dice(a, b){
+  var A = bigrams(a), B = bigrams(b), ka = 0, kb = 0, hit = 0, k;
+  for (k in A) if (A.hasOwnProperty(k)) ka++;
+  for (k in B) if (B.hasOwnProperty(k)) kb++;
+  if (!ka || !kb) return 0;
+  for (k in A) if (A.hasOwnProperty(k) && B[k]) hit++;
+  return (2 * hit) / (ka + kb);
+}
+function topicDist(a, b){
+  if (a === b) return 1;
+  var k1 = a + "|" + b, k2 = b + "|" + a;
+  if (TD[k1] != null) return TD[k1];
+  if (TD[k2] != null) return TD[k2];
+  return 0.05;
+}
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+/* 핵심: 두 단어의 유사도 (0~99) */
+function sim(a, b){
+  a = clean(a); b = clean(b);
+  if (!a || !b) return 0;
+  if (a === b) return 99;
+  var A = WORD[a], B = WORD[b];
+  var best = 0, i, ta, tb;
+
+  /* 1) 사전에 명시된 연관도 — 명시값이 있으면 그것이 기준(반의어 등) */
+  var direct = 0, hasDirect = false;
+  if (A && A.rel && A.rel[b] != null){ direct = A.rel[b]; hasDirect = true; }
+  if (B && B.rel && B.rel[a] != null){
+    /* 동음이의 방지: 두 단어 모두 타겟인데 주제가 다르면 역방향 사용 안 함 */
+    if (!hasDirect && !(A && B && A.t !== B.t)){ direct = B.rel[a]; hasDirect = true; }
+  }
+  if (hasDirect) return Math.round(clamp(direct, 1, 99));
+  best = 0;
+
+  /* 2) 주제 기반 거리 */
+  ta = A ? [A.t] : topicsOf(a);
+  tb = B ? [B.t] : topicsOf(b);
+  if (ta.length && tb.length){
+    var d = 0;
+    for (i = 0; i < ta.length; i++)
+      for (var j = 0; j < tb.length; j++)
+        d = Math.max(d, topicDist(ta[i], tb[j]));
+    if (d >= 1) best = Math.max(best, 50);
+    else best = Math.max(best, Math.round(6 + 34 * d));
+  }
+
+  /* 3) 형태적 유사도 (포함 관계 + 문자 2-gram) */
+  var lex = 0;
+  if (a.length >= 2 && b.length >= 2){
+    if (b.indexOf(a) >= 0 || a.indexOf(b) >= 0){
+      var diff = Math.abs(a.length - b.length);
+      lex = Math.max(lex, 80 - Math.min(14, diff * 3));
+    }
+    if (A && A.rel){
+      for (var r in A.rel){
+        if (!A.rel.hasOwnProperty(r)) continue;
+        var s = A.rel[r];
+        if (r.length >= 2 && (b.indexOf(r) >= 0 || r.indexOf(b) >= 0)){
+          lex = Math.max(lex, s * 0.86);
+        }
+      }
+    }
+  }
+  var dd = dice(a, b);
+  if (dd >= 0.5) lex = Math.max(lex, 34 + dd * 40);
+  else lex = Math.max(lex, dd * 22);
+  best = Math.max(best, Math.min(88, lex));
+
+  if (best <= 0){
+    /* 사전에도 주제에도 없는 단어 */
+    best = 5 + (a.length + b.length) % 5;   /* 5~9 */
+  }
+  return Math.round(clamp(best, 1, 99));
+}
+function band(score){
+  if (score >= 95) return {c:"danger", t:"거의 정답" };
+  if (score >= 88) return {c:"hot", t:"아주 가까움" };
+  if (score >= 75) return {c:"hot", t:"가까움" };
+  if (score >= 60) return {c:"", t:"조금 가까움" };
+  if (score >= 45) return {c:"", t:"먼 편" };
+  return {c:"", t:"동떨어짐" };
+}
+/* ============================ GAME LOGIC ============================ */
+var $ = function(id){ return document.getElementById(id); };
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]; }); }
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1750);
+}
+
+var S = {
+  round: 1, score: 0, envs: [], myEnv: -1, aiEnv: -1,
+  myWord: null, aiWord: null, myPicked: [], aiPicked: [],
+  res: {1:{def:0, atk:0}, 2:{def:0, atk:0}},
+  piece: 1, defense: null, attack: null, best: 0
+};
+function mult(){ return S.round === 2 ? 2 : 1; }
+function addScore(kind, n){
+  if (!n) return;
+  S.score += n;
+  S.res[S.round][kind] += n;
+  updateBar();
+}
+function updateBar(){
+  $("roundTag").textContent = "ROUND " + S.round;
+  $("scoreChip").textContent = S.score + "점";
+}
+function view(html){
+  var s = $("screen");
+  s.innerHTML = html;
+  s.scrollTop = 0;
+}
+function showOverlay(t, s){
+  $("ovT").textContent = t || "AI가 추리하고 있습니다";
+  $("ovS").textContent = s || "";
+  $("overlay").classList.add("show");
+}
+function hideOverlay(){ $("overlay").classList.remove("show"); }
+
+function loadBest(){ try { S.best = parseInt(localStorage.getItem("hw_best_v1") || "0", 10) || 0; } catch(e){ S.best = 0; } }
+function saveBest(){ try { if (S.score > S.best){ S.best = S.score; localStorage.setItem("hw_best_v1", String(S.score)); return true; } } catch(e){} return false; }
+
+/* ---------------------------- 규칙 ---------------------------- */
+function rulesHTML(){
+  return '' +
+  '<div class="rule-sec"><h3>THE MATCH</h3>' +
+  '<p>당신과 AI가 각자 <b>히든 워드</b>를 하나씩 정하고, 유사도 힌트만으로 서로의 단어를 추리하는 1:1 대전입니다. 총 <b>2라운드</b>.</p></div>' +
+  '<div class="rule-sec"><h3>1 · 봉투 선택</h3>' +
+  '<p>6개의 봉투에는 <b>서로 다른 주제</b>의 단어 5개씩 들어 있습니다. 봉투 하나를 고르면 그 5개 중 <b>1개</b>가 1라운드 히든 워드, 2라운드에는 <b>남은 4개 중 1개</b>를 히든 워드로 정합니다.</p></div>' +
+  '<div class="rule-sec"><h3>2 · 수비 (내가 출제)</h3>' +
+  '<p>힌트를 최대 <b>5개</b>까지 낼 수 있고, 힌트마다 목표 단어와의 <b>유사도(0~99%)</b>가 즉시 공개됩니다.</p>' +
+  '<ul><li><b>95% 이상</b>이 나오면 즉시 힌트 종료, AI가 추리합니다.</li>' +
+  '<li>5개를 다 써도 95% 미만이면 <b>가장 가까운 연관어 1개</b>가 자동 공개됩니다.</li>' +
+  '<li>AI가 틀리면 내 승점 — 힌트 1~2개 <b>+3</b> · 3~4개 <b>+2</b> · 5개 <b>+1</b></li></ul></div>' +
+  '<div class="rule-sec"><h3>3 · 공격 (AI가 출제)</h3>' +
+  '<p>AI가 힌트와 유사도를 제시하면 정답을 입력합니다. <b>오답도 유사도가 공개</b>되니 숫자를 단서로 좁혀가세요.</p>' +
+  '<table class="rtable"><tr><th>도전</th><th>1차</th><th>2차</th><th>3차</th><th>피스</th></tr>' +
+  '<tr><td>1라운드</td><td><b>6점</b></td><td><b>3점</b></td><td><b>1점</b></td><td><b>1점</b></td></tr>' +
+  '<tr><td>2라운드</td><td><b>12점</b></td><td><b>6점</b></td><td><b>2점</b></td><td><b>2점</b></td></tr></table></div>' +
+  '<div class="rule-sec"><h3>4 · 피스 (찬스)</h3>' +
+  '<p>라운드마다 <b>피스 1개</b>. 3차까지 모두 오답이어도 피스로 <b>한 번 더</b> 답을 적을 수 있습니다(추가 힌트 1개 공개 · 1점 / 2라운드 2점).</p></div>' +
+  '<div class="rule-sec"><h3>5 · 라운드 2</h3>' +
+  '<p>모든 승점이 <b>2배</b>가 되고, <b>순서가 반전</b>되어 AI의 공격이 먼저 시작됩니다.</p></div>' +
+  '<div class="rule-sec"><h3>주의</h3>' +
+  '<ul><li>히든 워드 자체와 이미 낸 힌트는 다시 입력할 수 없습니다.</li>' +
+  '<li>유사도는 명사 기준으로 계산됩니다. 띄어쓰기·조사는 자동 정리됩니다.</li></ul></div>';
+}
+var modalBack = null;
+function openRules(){
+  $("modalBody").innerHTML = rulesHTML();
+  $("modal").classList.add("show");
+  $("modalBody").scrollTop = 0;
+}
+function closeRules(){ $("modal").classList.remove("show"); }
+
+/* ---------------------------- 홈 ---------------------------- */
+function screenHome(){
+  loadBest();
+  S.round = 1; updateBar();
+  view('' +
+  '<section class="screen home">' +
+    '<div class="home-hero">' +
+      '<div class="seal">H</div>' +
+      '<p class="kick">Devil&rsquo;s Plan &middot; Word Duel</p>' +
+      '<h1 class="big">히든 워드<span class="lt">HIDDEN WORD</span></h1>' +
+      '<p class="lead">상대의 머릿속 단어를 <b>유사도</b>만으로 파고드는 심리전.<br>내 단어를 지키고, AI의 단어를 추리하세요.</p>' +
+    '</div>' +
+    '<div class="home-grid">' +
+      '<div class="stat"><div class="n">2</div><div class="l">ROUND</div></div>' +
+      '<div class="stat"><div class="n">6</div><div class="l">ENVELOPE</div></div>' +
+      '<div class="stat"><div class="n">5</div><div class="l">MAX HINT</div></div>' +
+      '<div class="stat"><div class="n">27</div><div class="l">MAX SCORE</div></div>' +
+    '</div>' +
+    '<button class="btn primary" id="startBtn">게임 시작</button>' +
+    '<button class="btn ghost" id="rulesBtn2">규칙 보기</button>' +
+    '<p class="best-line">최고 점수 <b>' + S.best + '점</b></p>' +
+  '</section>');
+  $("startBtn").addEventListener("click", startGame);
+  $("rulesBtn2").addEventListener("click", openRules);
+}
+
+/* ---------------------------- 게임 시작 ---------------------------- */
+function buildEnvelopes(){
+  var topics = shuffle(TOPIC_LIST.slice()).slice(0, 6);
+  S.envs = topics.map(function(t){
+    return { topic: t, words: shuffle(TOPIC_WORDS[t].slice()).slice(0, 5) };
+  });
+  S.myEnv = -1; S.aiEnv = -1; S.myPicked = []; S.aiPicked = [];
+}
+function startGame(){
+  S.round = 1; S.score = 0; S.myWord = null; S.aiWord = null;
+  S.res = {1:{def:0, atk:0}, 2:{def:0, atk:0}};
+  S.piece = 1; S.defense = null; S.attack = null;
+  buildEnvelopes();
+  updateBar();
+  screenRoundIntro(1);
+}
+
+function screenRoundIntro(r){
+  S.round = r; updateBar();
+  if (r === 1){
+    view('' +
+    '<section class="screen">' +
+      '<p class="kick">ROUND 1 · ALL IN</p>' +
+      '<h2 class="h2">첫 라운드, 봉투를 열어라</h2>' +
+      '<p class="lead">봉투 6개 중 하나를 고르고, 그 안의 단어 5개에서 <b>내 히든 워드</b>를 정합니다.</p>' +
+      '<div class="card gold"><div class="card-t">라운드 1 순서</div>' +
+        '<div class="kv"><span>1</span><b>봉투 선택 · 히든 워드 결정</b></div>' +
+        '<div class="kv"><span>2</span><b>수비 — 내가 힌트 · AI가 추리</b></div>' +
+        '<div class="kv"><span>3</span><b>공격 — AI 힌트 · 내가 추리</b></div></div>' +
+      '<button class="btn primary" id="introGo" style="margin-top:16px">봉투 보기</button>' +
+      '<p class="note">1라운드 승점은 1배 · 라운드 2는 2배</p>' +
+    '</section>');
+  } else {
+    view('' +
+    '<section class="screen">' +
+      '<p class="kick">ROUND 2 · DOUBLE</p>' +
+      '<h2 class="h2">배점 2배, 순서 반전</h2>' +
+      '<p class="lead">같은 봉투의 <b>남은 단어 4개</b> 중에서 새 히든 워드를 정합니다. 이번 라운드는 <b>AI의 공격이 먼저</b>.</p>' +
+      '<div class="card gold"><div class="card-t">라운드 2 순서</div>' +
+        '<div class="kv"><span>1</span><b>남은 4개 중 히든 워드 결정</b></div>' +
+        '<div class="kv"><span>2</span><b>공격 — AI 힌트 · 내가 추리</b></div>' +
+        '<div class="kv"><span>3</span><b>수비 — 내가 힌트 · AI가 추리</b></div></div>' +
+      '<div class="card"><div class="card-t">배점 2배</div>' +
+        '<div class="kv"><span>공격 1차</span><b>12점</b></div>' +
+        '<div class="kv"><span>공격 2차</span><b>6점</b></div>' +
+        '<div class="kv"><span>공격 3차</span><b>2점</b></div>' +
+        '<div class="kv"><span>수비 성공</span><b>+6 / +4 / +2점</b></div></div>' +
+      '<button class="btn primary" id="introGo" style="margin-top:16px">히든 워드 정하기</button>' +
+    '</section>');
+  }
+  $("introGo").addEventListener("click", function(){
+    if (r === 1) screenEnvelopes(); else screenPickWord();
+  });
+}
+
+/* ---------------------------- 봉투 ---------------------------- */
+function screenEnvelopes(){
+  var cards = S.envs.map(function(e, i){
+    return '<button class="env" data-i="' + i + '">' +
+      '<span class="num">' + (i + 1) + '</span>' +
+      '<span class="q">?</span>' +
+      '<span class="lbl">ENVELOPE</span>' +
+    '</button>';
+  }).join("");
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick">STEP 1 · SELECT</p>' +
+    '<h2 class="h2">봉투를 하나 고르세요</h2>' +
+    '<p class="lead">여섯 봉투에는 <b>서로 다른 주제</b>의 단어 다섯 개씩. 고른 봉투가 두 라운드 내내 당신의 선택지가 됩니다.</p>' +
+    '<div class="env-grid">' + cards + '</div>' +
+    '<p class="note">주제는 봉투를 열어야 알 수 있습니다</p>' +
+  '</section>');
+  var btns = document.querySelectorAll(".env");
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener("click", function(ev){
+      chooseEnv(parseInt(ev.currentTarget.getAttribute("data-i"), 10));
+    });
+  }
+}
+function chooseEnv(i){
+  if (S.myEnv >= 0) return;
+  S.myEnv = i;
+  var others = [];
+  for (var k = 0; k < S.envs.length; k++) if (k !== i) others.push(k);
+  S.aiEnv = others[Math.floor(Math.random() * others.length)];
+  var el = document.querySelector('.env[data-i="' + i + '"]');
+  if (el){
+    el.classList.add("open", "env-pick");
+    el.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
+      '<span class="topic">' + esc(S.envs[i].topic) + '</span>' +
+      '<span class="cnt">단어 5개</span>';
+  }
+  setTimeout(function(){ screenPickWord(); }, 620);
+}
+
+/* ---------------------------- 단어 선택 ---------------------------- */
+function screenPickWord(){
+  var env = S.envs[S.myEnv];
+  var avail = env.words.filter(function(w){ return S.myPicked.indexOf(w) < 0; });
+  var tiles = avail.map(function(w, i){
+    return '<button class="word" data-w="' + esc(w) + '"><span class="ix">' + String.fromCharCode(65 + i) + '</span><span>' + esc(w) + '</span></button>';
+  }).join("");
+  var r = S.round;
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick">STEP 2 · YOUR WORD</p>' +
+    '<h2 class="h2">' + (r === 1 ? '히든 워드를 정하세요' : '남은 4개 중 하나') + '</h2>' +
+    '<p class="lead">' + (r === 1
+      ? '이 단어를 AI가 맞히지 못하게 힌트를 낼 겁니다. 너무 뻔한 단어보다 <b>힌트를 짤 수 있는 단어</b>가 유리합니다.'
+      : '같은 봉투에서 아직 쓰지 않은 단어입니다. 이번 라운드 승점은 <b>2배</b>.') + '</p>' +
+    '<div class="topic-band"><div><div class="s">TOPIC</div><div class="t">' + esc(env.topic) + '</div></div>' +
+      '<div class="s">' + (r === 1 ? '5 WORDS' : '4 WORDS') + '</div></div>' +
+    '<div class="words" id="wordList">' + tiles + '</div>' +
+    '<button class="btn primary" id="pickGo" style="margin-top:14px" disabled>' + (r === 1 ? '이 단어로 시작' : '이 단어로 결정') + '</button>' +
+    '<p class="note">' + (r === 1 ? '고른 단어는 2라운드에서 다시 쓸 수 없습니다' : '') + '</p>' +
+  '</section>');
+  var sel = null;
+  var ws = document.querySelectorAll("#wordList .word");
+  for (var i = 0; i < ws.length; i++){
+    ws[i].addEventListener("click", function(ev){
+      var b = ev.currentTarget;
+      for (var j = 0; j < ws.length; j++) ws[j].classList.remove("sel");
+      b.classList.add("sel");
+      sel = b.getAttribute("data-w");
+      $("pickGo").disabled = false;
+    });
+  }
+  $("pickGo").addEventListener("click", function(){
+    if (!sel) return;
+    S.myWord = sel;
+    S.myPicked.push(sel);
+    if (S.round === 1) startDefense();
+    else startAttack();
+  });
+}
+
+/* ---------------------------- 수비 ---------------------------- */
+function defPoints(n){ return n <= 2 ? 3 : (n <= 4 ? 2 : 1); }
+function maxP(hints){ var m = 0; for (var i = 0; i < hints.length; i++) m = Math.max(m, hints[i].p); return m; }
+
+function startDefense(){
+  S.defense = { hints: [], done: false, revealed: null };
+  screenDefense();
+}
+
+function screenDefense(){
+  view('' +
+  '<section class="screen">' +
+    '<div class="step"><span class="dot"></span>ROUND ' + S.round + ' · 수비</div>' +
+    '<h2 class="h2">당신이 출제자입니다</h2>' +
+    '<p class="lead">힌트마다 <b>유사도</b>가 공개됩니다. 너무 가까우면 AI가 맞히고, 너무 멀면 AI가 못 좁힙니다. <b>95%</b>가 넘으면 즉시 추리가 시작됩니다.</p>' +
+    '<div class="secret">' +
+      '<div class="lb">MY HIDDEN WORD</div>' +
+      '<div class="w">' + esc(S.myWord) + '</div>' +
+      '<div class="meta2">남은 힌트 <b id="hintLeft">5</b>/5 · AI가 틀리면 <b>+' + (3 * mult()) + '</b>·<b>+' + (2 * mult()) + '</b>·<b>+' + (1 * mult()) + '</b>점</div>' +
+    '</div>' +
+    '<div class="count-row"><div class="k">HINTS</div><div class="pips" id="pips"></div></div>' +
+    '<div class="hint-list" id="hintList"></div>' +
+    '<form class="field" id="hForm" autocomplete="off" style="margin-top:12px">' +
+      '<input id="hInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="힌트 단어 입력" maxlength="14">' +
+      '<button class="btn" type="submit" id="hBtn">힌트</button>' +
+    '</form>' +
+    '<p class="note" id="dNote">5개를 다 써도 95% 미만이면 가장 가까운 연관어 1개가 자동 공개됩니다</p>' +
+  '</section>');
+  renderPips();
+  $("hForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    submitHint($("hInput").value);
+  });
+}
+
+function renderPips(){
+  var d = S.defense, html = "";
+  for (var i = 0; i < 5; i++) html += '<span class="pip ' + (i < d.hints.length ? "used" : "on") + '"></span>';
+  if ($("pips")) $("pips").innerHTML = html;
+}
+
+function appendHintRow(n, w, p){
+  var b = band(p);
+  var pctCls = b.c === "danger" ? "pct danger" : (b.c === "hot" ? "pct hot" : "pct");
+  var barCls = b.c === "danger" ? "danger" : (b.c === "hot" ? "hot" : "");
+  var row = document.createElement("div");
+  row.className = "hint-row";
+  row.innerHTML = '<div class="hint-top"><span class="hint-word"><span class="n">' + (n < 10 ? "0" + n : n) + '</span>' + esc(w) +
+    '</span><span class="' + pctCls + '">' + p + '%</span></div><div class="bar"><i class="' + barCls + '"></i></div>';
+  $("hintList").appendChild(row);
+  var bar = row.querySelector(".bar i");
+  requestAnimationFrame(function(){ setBar(bar, p); });
+}
+function setBar(el, p){ el.style.width = Math.max(2, Math.min(100, p)) + "%"; }
+
+function submitHint(raw){
+  var d = S.defense;
+  if (!d || d.done) return;
+  var w = clean(raw);
+  if (!w){ toast("한글 단어를 입력하세요"); return; }
+  if (!/[가-힣]/.test(w)){ toast("한글 단어로 입력하세요"); return; }
+  if (w === clean(S.myWord)){ toast("히든 워드 자체는 낼 수 없습니다"); return; }
+  for (var i = 0; i < d.hints.length; i++) if (d.hints[i].w === w){ toast("이미 낸 힌트입니다"); return; }
+  if (d.hints.length >= 5) return;
+
+  var p = sim(S.myWord, w);
+  d.hints.push({ w: w, p: p });
+  var inp = $("hInput");
+  if (inp) inp.value = "";
+  appendHintRow(d.hints.length, w, p);
+  renderPips();
+  if ($("hintLeft")) $("hintLeft").textContent = String(5 - d.hints.length);
+
+  if (p >= 95){
+    d.done = true;
+    lockDefense();
+    $("dNote").className = "note warn";
+    $("dNote").textContent = "95% 이상 — 힌트 종료, AI가 추리합니다";
+    runAIGuess(1500);
+    return;
+  }
+  if (d.hints.length >= 5){
+    d.done = true;
+    lockDefense();
+    finishDefense();
+  }
+}
+
+function lockDefense(){
+  var inp = $("hInput"), btn = $("hBtn");
+  if (inp){ inp.disabled = true; inp.placeholder = "힌트 종료"; inp.blur(); }
+  if (btn){ btn.disabled = true; }
+  var form = $("hForm");
+  if (form) form.style.opacity = ".45";
+}
+
+function nearestRelated(target, hints){
+  var rel = WORD[target].rel, best = null, bestS = -1;
+  var used = {};
+  for (var i = 0; i < hints.length; i++) used[hints[i].w] = 1;
+  for (var w in rel){
+    if (!rel.hasOwnProperty(w)) continue;
+    if (used[w]) continue;
+    if (w === target) continue;
+    if (rel[w] > bestS){ bestS = rel[w]; best = w; }
+  }
+  return best ? { w: best, p: bestS } : null;
+}
+
+function finishDefense(){
+  var d = S.defense;
+  if (d.hints.length >= 5 && maxP(d.hints) < 95){
+    var rev = nearestRelated(S.myWord, d.hints);
+    if (rev){
+      d.revealed = rev;
+      var box = document.createElement("div");
+      box.className = "reveal";
+      box.innerHTML = "가장 가까운 연관어 공개 — <b>" + esc(rev.w) + "</b> (" + rev.p + "%)";
+      $("hintList").appendChild(box);
+      var note = $("dNote");
+      note.className = "note";
+      note.textContent = "힌트 5개를 모두 사용했습니다. AI가 연관어까지 확인합니다";
+    }
+  }
+  runAIGuess(1600);
+}
+
+function aiProb(s){
+  if (s >= 92) return 0.86;
+  if (s >= 85) return 0.58;
+  if (s >= 78) return 0.36;
+  if (s >= 70) return 0.20;
+  if (s >= 60) return 0.11;
+  return 0.05;
+}
+function guessFor(target, hints){
+  var rel = WORD[target].rel;
+  var cands = [target], w;
+  for (w in rel) if (rel.hasOwnProperty(w)) cands.push(w);
+  var pool = TOPIC_WORDS[WORD[target].t] || [];
+  for (var i = 0; i < pool.length; i++) if (cands.indexOf(pool[i]) < 0) cands.push(pool[i]);
+
+  var tFit = -1, bestNon = null, bestNonFit = -1;
+  for (var c = 0; c < cands.length; c++){
+    var cd = cands[c], fit = 0;
+    for (var h = 0; h < hints.length; h++){
+      fit += candFit(cd, hints[h], target);
+    }
+    fit = fit / Math.max(1, hints.length);
+    if (cd === target) tFit = fit;
+    else if (fit > bestNonFit){ bestNonFit = fit; bestNon = cd; }
+  }
+  var reached = Math.min(99, maxP(hints));
+  var p = aiProb(reached);
+  var correct = (tFit >= bestNonFit - 1e-9) && Math.random() < p;
+  var guess = correct ? target : (bestNon || target);
+  return { guess: guess, correct: correct, reached: reached };
+}
+function candFit(c, hint, target){
+  if (c === target) return hint.p;
+  if (WORD[c]) return sim(c, hint.w);
+  var rel = WORD[target].rel[c] || 0;
+  return hint.p * (rel / 99);
+}
+
+async function runAIGuess(delay){
+  showOverlay("AI가 추리하고 있습니다", "당신의 힌트를 해석하는 중…");
+  await sleep(delay || 1600);
+  var hints = S.defense.hints.slice();
+  if (S.defense.revealed) hints.push(S.defense.revealed);
+  var g = guessFor(S.myWord, hints);
+  hideOverlay();
+  screenDefenseResult(g);
+}
+
+function screenDefenseResult(g){
+  var base = defPoints(S.defense.hints.length) * mult();
+  var gain = g.correct ? 0 : base;
+  addScore("def", gain);
+  var hintStr = S.defense.hints.map(function(h){ return h.w + " " + h.p + "%"; }).join(" · ");
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick">ROUND ' + S.round + ' · 수비 결과</p>' +
+    '<div class="verdict">' +
+      '<div class="marks">' + (g.correct ? "◆" : "✕") + '</div>' +
+      '<p class="t">AI의 추측 — ' + esc(g.guess) + '</p>' +
+      '<p class="s">' + (g.correct ? "정확히 짚었습니다. 이번 라운드 수비 실점." : "빗나갔습니다.") + '</p>' +
+      '<div class="gain ' + (gain ? "" : "zero") + '">' + (gain ? "+" + gain + "점" : "0점") + '</div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:16px">' +
+      '<div class="card-t">내 히든 워드</div>' +
+      '<div class="kv"><span>단어</span><b>' + esc(S.myWord) + '</b></div>' +
+      '<div class="kv"><span>낸 힌트</span><b style="font-size:11.5px;text-align:right">' + esc(hintStr || "-") + '</b></div>' +
+      '<div class="kv"><span>AI 도달 유사도</span><b>' + g.reached + '%</b></div>' +
+    '</div>' +
+    '<button class="btn primary" id="defNext" style="margin-top:16px">' +
+      (S.round === 1 ? "이제 공격" : "라운드 마무리") + '</button>' +
+  '</section>');
+  $("defNext").addEventListener("click", function(){
+    if (S.round === 1) startAttack(); else endRound();
+  });
+}
+
+/* ---------------------------- 공격 ---------------------------- */
+function pickAIWord(){
+  var env = S.envs[S.aiEnv];
+  if (!env){ env = S.envs[S.myEnv]; }
+  var avail = env.words.filter(function(w){ return S.aiPicked.indexOf(w) < 0; });
+  var w = avail[Math.floor(Math.random() * avail.length)];
+  S.aiPicked.push(w);
+  S.aiWord = w;
+}
+function buildAIHints(target, count){
+  var rel = WORD[target].rel, pool = [], w, i;
+  for (w in rel) if (rel.hasOwnProperty(w)) pool.push(w);
+  var same = TOPIC_WORDS[WORD[target].t] || [];
+  for (i = 0; i < same.length; i++) if (same[i] !== target && pool.indexOf(same[i]) < 0) pool.push(same[i]);
+  var scored = [];
+  for (i = 0; i < pool.length; i++){
+    var s = sim(target, pool[i]);
+    if (s < 95 && s > 20) scored.push({ w: pool[i], p: s });
+  }
+  var wants = [56, 70, 84, 91].slice(0, count);
+  var used = {}, out = [], last = 0;
+  for (i = 0; i < wants.length; i++){
+    var bestO = null, bestD = 1e9, c, o, d;
+    /* 가능하면 직전 힌트보다 가까운 단어를 고른다 */
+    for (c = 0; c < scored.length; c++){
+      o = scored[c];
+      if (used[o.w] || o.p < last) continue;
+      d = Math.abs(o.p - wants[i]);
+      if (d < bestD){ bestD = d; bestO = o; }
+    }
+    if (!bestO){
+      for (c = 0; c < scored.length; c++){
+        o = scored[c];
+        if (used[o.w]) continue;
+        d = Math.abs(o.p - wants[i]);
+        if (d < bestD){ bestD = d; bestO = o; }
+      }
+    }
+    if (bestO){ used[bestO.w] = 1; out.push({ w: bestO.w, p: bestO.p }); last = bestO.p; }
+    else break;
+  }
+  out.sort(function(a, b){ return a.p - b.p; });
+  return out;
+}
+function atkPoints(idx){
+  var base = [6, 3, 1, 1][idx] || 1;
+  return base * mult();
+}
+
+function startAttack(){
+  if (!S.aiWord) pickAIWord();
+  var hints = buildAIHints(S.aiWord, 3);
+  S.attack = { hints: hints, shown: 1, tries: [], done: false, pieceUsed: false };
+  screenAttack();
+}
+
+function screenAttack(){
+  var a = S.attack;
+  view('' +
+  '<section class="screen">' +
+    '<div class="step"><span class="dot"></span>ROUND ' + S.round + ' · 공격</div>' +
+    '<h2 class="h2">AI의 단어를 추리하세요</h2>' +
+    '<p class="lead">힌트가 하나씩 공개됩니다. 정답을 맞히면 <b>1차 ' + atkPoints(0) + '점 · 2차 ' + atkPoints(1) + '점 · 3차 ' + atkPoints(2) + '점</b>.</p>' +
+    '<div class="ai-hints" id="aiHints"></div>' +
+    '<div class="count-row"><div class="k">ATTEMPT</div><div class="chips" id="tkChips"></div></div>' +
+    '<div id="tryList"></div>' +
+    '<form class="field" id="aForm" autocomplete="off" style="margin-top:10px">' +
+      '<input id="aInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="정답 단어 입력" maxlength="14">' +
+      '<button class="btn" type="submit" id="aBtn">제출<span class="sub" id="aSub">' + atkPoints(0) + '점</span></button>' +
+    '</form>' +
+    '<div id="pieceWrap"></div>' +
+    '<p class="note" id="aNote">오답도 유사도가 공개됩니다 — 숫자를 단서로 좁혀가세요</p>' +
+  '</section>');
+  renderChips();
+  renderAIShown();
+  $("aForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    submitAttack($("aInput").value);
+  });
+}
+
+function renderChips(){
+  var a = S.attack, html = "", i;
+  for (i = 0; i < 3; i++){
+    var cls = i < a.tries.length ? "tchip done" : (i === a.tries.length && !a.pieceUsed ? "tchip on" : "tchip");
+    html += '<span class="' + cls + '">' + atkPoints(i) + '점</span>';
+  }
+  if (a.pieceUsed || (a.tries.length >= 3 && S.piece > 0)){
+    var pc = a.pieceUsed ? (a.tries.length >= 4 ? "tchip done" : "tchip on") : "tchip";
+    html += '<span class="' + pc + '">피스 ' + atkPoints(3) + '점</span>';
+  }
+  $("tkChips").innerHTML = html;
+}
+
+function hintCard(h, idx, cur){
+  var b = band(h.p);
+  var pctCls = b.c === "danger" ? "pct danger" : (b.c === "hot" ? "pct hot" : "pct");
+  var barCls = b.c === "danger" ? "danger" : (b.c === "hot" ? "hot" : "");
+  return '<div class="ai-hint ' + (cur ? "cur" : "dim") + '" data-k="' + idx + '">' +
+    '<div class="k">HINT ' + (idx + 1) + ' / AI</div>' +
+    '<div class="w">' + esc(h.w) + '<span class="' + pctCls + '">' + h.p + '%</span></div>' +
+    '<div class="bar" style="margin-top:8px"><i class="' + barCls + '" style="width:' + Math.max(2, h.p) + '%"></i></div>' +
+  '</div>';
+}
+function renderAIShown(){
+  var a = S.attack, html = "";
+  for (var i = 0; i < a.shown && i < a.hints.length; i++){
+    html += hintCard(a.hints[i], i, i === a.shown - 1);
+  }
+  $("aiHints").innerHTML = html;
+}
+
+function submitAttack(raw){
+  var a = S.attack;
+  if (!a || a.done) return;
+  var w = clean(raw);
+  if (!w){ toast("한글 단어를 입력하세요"); return; }
+  if (!/[가-힣]/.test(w)){ toast("한글 단어로 입력하세요"); return; }
+  for (var i = 0; i < a.tries.length; i++) if (a.tries[i].w === w){ toast("이미 낸 답입니다"); return; }
+
+  var inp = $("aInput");
+  if (inp) inp.value = "";
+
+  if (w === clean(S.aiWord)){
+    var gain = atkPoints(a.tries.length);
+    a.done = true;
+    return screenAttackResult({ correct: true, guess: w, gain: gain, attempt: a.tries.length + 1 });
+  }
+
+  var p = sim(S.aiWord, w);
+  a.tries.push({ w: w, p: p });
+  appendTryRow(a.tries.length, w, p);
+
+  if (a.tries.length < 3){
+    a.shown = a.tries.length + 1;
+    renderAIShown();
+    renderChips();
+    $("aSub").textContent = atkPoints(a.tries.length) + "점";
+  } else if (!a.pieceUsed && S.piece > 0){
+    offerPiece();
+  } else {
+    a.done = true;
+    screenAttackResult({ correct: false, guess: null, gain: 0, attempt: a.tries.length });
+  }
+}
+
+function appendTryRow(n, w, p){
+  var row = document.createElement("div");
+  row.className = "guess-row bad";
+  row.innerHTML = '<span class="w">' + esc(w) + '</span><span class="p">' + p + '%</span>';
+  $("tryList").appendChild(row);
+}
+
+function offerPiece(){
+  var a = S.attack;
+  $("aForm").style.opacity = ".4";
+  $("aInput").disabled = true;
+  $("aBtn").disabled = true;
+  var w = $("pieceWrap");
+  w.innerHTML = '<div class="card gold" style="margin:10px 0">' +
+    '<div class="card-t">◆ 피스 (찬스)</div>' +
+    '<p>3차까지 모두 빗나갔습니다. 피스를 쓰면 <b>힌트 하나를 더 받고 한 번 더</b> 답할 수 있습니다. (정답 시 ' + atkPoints(3) + '점)</p>' +
+    '</div>' +
+    '<button class="btn primary" id="pieceBtn">피스 사용 · 한 번 더</button>' +
+    '<button class="btn ghost" id="giveBtn">포기하고 정답 보기</button>';
+  $("pieceBtn").addEventListener("click", usePiece);
+  $("giveBtn").addEventListener("click", function(){
+    a.done = true;
+    screenAttackResult({ correct: false, guess: null, gain: 0, attempt: 3 });
+  });
+  $("aNote").textContent = "피스는 라운드마다 1개, 지금 쓰지 않으면 사라집니다";
+}
+
+function usePiece(){
+  var a = S.attack;
+  if (a.pieceUsed) return;
+  S.piece = Math.max(0, S.piece - 1);
+  a.pieceUsed = true;
+  var extra = buildAIHints(S.aiWord, 4);
+  if (extra.length >= 4 && a.hints.length < 4) a.hints.push(extra[3]);
+  a.shown = a.hints.length;
+  renderAIShown();
+  renderChips();
+  $("pieceWrap").innerHTML = '<p class="note" style="color:var(--gold-d)">피스 사용 — 마지막 기회입니다</p>';
+  $("aForm").style.opacity = "1";
+  $("aInput").disabled = false;
+  $("aBtn").disabled = false;
+  $("aSub").textContent = atkPoints(3) + "점";
+  $("aNote").textContent = "마지막 한 번. 신중하게 적어보세요";
+  var i = $("aInput"); if (i) i.focus();
+}
+
+function screenAttackResult(g){
+  if (g.correct) addScore("atk", g.gain);
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick">ROUND ' + S.round + ' · 공격 결과</p>' +
+    '<div class="verdict">' +
+      '<div class="marks">' + (g.correct ? "◆" : "✕") + '</div>' +
+      '<p class="t">' + (g.correct ? "정답입니다" : "빗나갔습니다") + '</p>' +
+      '<p class="s">' + (g.correct
+        ? g.attempt + "차 시도에 적중 — AI의 힌트를 꿰뚫었습니다"
+        : "AI의 히든 워드는 「" + esc(S.aiWord) + "」였습니다") + '</p>' +
+      '<div class="gain ' + (g.correct ? "" : "zero") + '">' + (g.correct ? "+" + g.gain + "점" : "0점") + '</div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:16px">' +
+      '<div class="card-t">공격 기록</div>' +
+      '<div class="kv"><span>AI 히든 워드</span><b>' + esc(S.aiWord) + '</b></div>' +
+      '<div class="kv"><span>내 답</span><b style="font-size:11.5px;text-align:right">' +
+        (S.attack.tries.length ? S.attack.tries.map(function(t){ return t.w + " " + t.p + "%"; }).join(" · ") : "-") + '</b></div>' +
+      '<div class="kv"><span>정답 여부</span><b>' + (g.correct ? "적중" : "실패") + '</b></div>' +
+    '</div>' +
+    '<button class="btn primary" id="atkNext" style="margin-top:16px">' +
+      (S.round === 1 ? "라운드 정리" : "수비로 넘어가기") + '</button>' +
+  '</section>');
+  $("atkNext").addEventListener("click", function(){
+    if (S.round === 1) endRound(); else startDefense();
+  });
+}
+
+/* ---------------------------- 라운드 정리 / 최종 ---------------------------- */
+function endRound(){
+  var r = S.round, d = S.res[r], rs = d.def + d.atk;
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick">ROUND ' + r + ' · RESULT</p>' +
+    '<h2 class="h2">' + (r === 1 ? "라운드 1 종료" : "라운드 2 종료") + '</h2>' +
+    '<div class="card gold">' +
+      '<div class="kv"><span>수비 (내가 출제)</span><b>+' + d.def + '점</b></div>' +
+      '<div class="kv"><span>공격 (AI가 출제)</span><b>+' + d.atk + '점</b></div>' +
+      '<div class="kv"><span>라운드 합계</span><b>+' + rs + '점</b></div>' +
+      '<div class="kv"><span>누적</span><b>' + S.score + '점</b></div>' +
+    '</div>' +
+    '<button class="btn primary" id="nextBtn" style="margin-top:16px">' +
+      (r === 1 ? "라운드 2 · 배점 2배" : "최종 결과 보기") + '</button>' +
+    (r === 1 ? '<p class="note">같은 봉투의 남은 단어로 한 번 더. AI의 공격이 먼저 시작됩니다</p>' : '') +
+  '</section>');
+  $("nextBtn").addEventListener("click", function(){
+    if (r === 1){
+      S.round = 2; S.piece = 1; updateBar();
+      screenRoundIntro(2);
+    } else {
+      screenFinal();
+    }
+  });
+}
+
+function gradeOf(s){
+  if (s >= 24) return "DEVIL · 악마의 직감";
+  if (s >= 18) return "MASTER · 심리전의 달인";
+  if (s >= 11) return "PLAYER · 노련한 도전자";
+  if (s >= 5) return "SEEKER · 감을 잡는 중";
+  return "OBSERVER · 첫 발을 뗐다";
+}
+
+function screenFinal(){
+  var isBest = saveBest();
+  var r1 = S.res[1], r2 = S.res[2];
+  view('' +
+  '<section class="screen">' +
+    '<p class="kick" style="text-align:center">FINAL SCORE</p>' +
+    '<div class="scoreline"><span class="n">' + S.score + '</span><span class="u">점</span></div>' +
+    '<div class="grade">' + gradeOf(S.score) + '</div>' +
+    (isBest ? '<p class="note" style="color:var(--gold)">최고 점수 갱신</p>' : '') +
+    '<div class="card gold" style="margin-top:14px">' +
+      '<div class="card-t">라운드별 기록</div>' +
+      '<div class="kv"><span>R1 수비</span><b>+' + r1.def + '</b></div>' +
+      '<div class="kv"><span>R1 공격</span><b>+' + r1.atk + '</b></div>' +
+      '<div class="kv"><span>R2 수비 (2배)</span><b>+' + r2.def + '</b></div>' +
+      '<div class="kv"><span>R2 공격 (2배)</span><b>+' + r2.atk + '</b></div>' +
+      '<div class="kv"><span>최고 점수</span><b>' + S.best + '점</b></div>' +
+    ' </div>' +
+    '<button class="btn primary" id="againBtn" style="margin-top:16px">다시 도전</button>' +
+    '<button class="btn ghost" id="homeBtn">처음으로</button>' +
+  '</section>');
+  $("againBtn").addEventListener("click", startGame);
+  $("homeBtn").addEventListener("click", screenHome);
+}
+
+/* ---------------------------- 부팅 ---------------------------- */
+$("ruleBtn").addEventListener("click", openRules);
+$("modalClose").addEventListener("click", closeRules);
+$("modalOk").addEventListener("click", closeRules);
+$("modal").addEventListener("click", function(ev){ if (ev.target === $("modal")) closeRules(); });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") closeRules(); });
+
+loadBest();
+updateBar();
+screenHome();
+
+/* 디버그 훅 (검증용) */
+window.__HW__ = { sim: sim, WORD: WORD, TARGETS: TARGETS, TOPICS: TOPIC_LIST, state: S };
+</script>
+</body>
+</html>
