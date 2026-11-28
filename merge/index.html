@@ -634,19 +634,20 @@
     }
 
     var cs = [];
+    var CTOUCH = 0.6; // 경계에 정확히 닿은 공도 접촉으로 잡기 위한 여유
     for (i = 0; i < n; i++) {
       b = bodies[i];
       // 법선은 '벽 → 공' 방향. a(공)에 -n 방향 충격이 가해진다.
-      if (b.x - b.r < 0) cs.push({ a: b, b: null, nx: -1, ny: 0 });
-      if (b.x + b.r > WORLD_W) cs.push({ a: b, b: null, nx: 1, ny: 0 });
-      if (b.y + b.r > WORLD_H) cs.push({ a: b, b: null, nx: 0, ny: 1 });
+      if (b.x - b.r < CTOUCH) cs.push({ a: b, b: null, nx: -1, ny: 0 });
+      if (b.x + b.r > WORLD_W - CTOUCH) cs.push({ a: b, b: null, nx: 1, ny: 0 });
+      if (b.y + b.r > WORLD_H - CTOUCH) cs.push({ a: b, b: null, nx: 0, ny: 1 });
     }
     for (i = 0; i < n; i++) {
       var a = bodies[i];
       for (j = i + 1; j < n; j++) {
         b = bodies[j];
         var dx = b.x - a.x, dy = b.y - a.y;
-        var rr = a.r + b.r;
+        var rr = a.r + b.r + CTOUCH;
         var d2 = dx * dx + dy * dy;
         if (d2 >= rr * rr) continue;
         var d = Math.sqrt(d2);
