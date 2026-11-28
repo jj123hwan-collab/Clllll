@@ -741,6 +741,15 @@
       }
     }
 
+    // 마지막으로 경계 안에 확실히 넣기 (마지막 반복의 밀어내기가 벽을 넘을 수 있음)
+    for (i = 0; i < n; i++) {
+      b = bodies[i];
+      if (b.x < b.r) b.x = b.r;
+      else if (b.x > WORLD_W - b.r) b.x = WORLD_W - b.r;
+      if (b.y > WORLD_H - b.r) b.y = WORLD_H - b.r;
+      if (b.y < -400 + b.r) b.y = -400 + b.r;
+    }
+
     // 접지 시 굴러가는 느낌 (연출용)
     for (i = 0; i < n; i++) {
       b = bodies[i];
@@ -813,7 +822,7 @@
         var b = bodies[j];
         if (b.dead || b.lv !== a.lv) continue;
         var dx = b.x - a.x, dy = b.y - a.y;
-        var rr = (a.r + b.r) * 0.999;
+        var rr = a.r + b.r + 1.2;
         if (dx * dx + dy * dy <= rr * rr) {
           doMerge(a, b);
           mergedAny = true;
