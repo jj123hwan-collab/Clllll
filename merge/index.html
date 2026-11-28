@@ -552,14 +552,18 @@
      ========================================================= */
   function layout() {
     DPR = Math.min(window.devicePixelRatio || 1, 3);
-    var availW = stageWrap.clientWidth - 0;
-    var availH = stageWrap.clientHeight - 0;
+    var cs = window.getComputedStyle(stageWrap);
+    var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var availW = stageWrap.clientWidth - padX;
+    var availH = stageWrap.clientHeight - padY;
     if (availW <= 0 || availH <= 0) return;
     var w = Math.min(availW, 460);
     var h = w * (WORLD_H / WORLD_W);
     if (h > availH) { h = availH; w = h * (WORLD_W / WORLD_H); }
     var cssW = Math.max(180, Math.floor(w));
     var cssH = Math.max(240, Math.floor(cssW * (WORLD_H / WORLD_W)));
+    stage.style.flex = '0 0 auto';
     stage.style.width = cssW + 'px';
     stage.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * DPR);
