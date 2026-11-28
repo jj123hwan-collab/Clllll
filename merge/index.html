@@ -153,6 +153,20 @@
   var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
   function loadNum(key, dflt) {
     try { var v = parseInt(window.localStorage.getItem(key), 10); return isNaN(v) ? dflt : v; }
     catch (e) { return dflt; }
@@ -963,7 +977,6 @@
   window.addEventListener('pointerup', onUp, { passive: false });
   window.addEventListener('pointercancel', function () { aiming = false; });
 
-  stage.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
   stage.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
 
@@ -1079,8 +1092,7 @@
     ctx.restore();
 
     ctx.save();
-    ctx.globalAlpha = 0.16;
-    drawFruit(ctx, holdX, toY - r * 0.02, r * 0.96, cur, 0, 0.6, false);
+    drawFruit(ctx, holdX, toY - r * 0.02, r * 0.96, cur, 0, 0.13, false);
     ctx.restore();
 
     ctx.save();
@@ -1188,13 +1200,19 @@
 
   function drawHint() {
     if (hint <= 0.01 || state !== 'playing') return;
+    var msg = '화면을 눌러 과일을 떨어뜨리세요';
+    var cx = WORLD_W / 2, cy = WORLD_H * 0.5;
     ctx.save();
-    ctx.globalAlpha = clamp(hint, 0, 1) * 0.75;
-    ctx.fillStyle = '#8a6a4d';
+    ctx.globalAlpha = clamp(hint, 0, 1) * 0.9;
     ctx.font = '600 12px -apple-system, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('화면을 눌러 과일을 떨어뜨리세요', WORLD_W / 2, WORLD_H - 34);
+    var tw = ctx.measureText(msg).width;
+    ctx.fillStyle = 'rgba(255,253,247,.72)';
+    rr(ctx, cx - tw / 2 - 13, cy - 14, tw + 26, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = '#a0805f';
+    ctx.fillText(msg, cx, cy + 0.5);
     ctx.restore();
   }
 
