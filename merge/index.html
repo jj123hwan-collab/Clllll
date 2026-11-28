@@ -1343,6 +1343,19 @@
     sim: function (n, h) { for (var i = 0; i < n; i++) { physicsStep(h || FIXED_DT); checkMerges(); } },
     addBody: function (x, y, lv) { var b = newBody(x, y, lv); bodies.push(b); return b; },
     world: { w: WORLD_W, h: WORLD_H, deadline: DEADLINE_Y, spawn: SPAWN_Y },
+    tune: function (o) {
+      if (!o) return { MU: MU, GRAV: GRAV, POS_MAX: POS_MAX, POS_PERCENT: POS_PERCENT, SLOP: SLOP, REST: REST, VEL_ITERS: VEL_ITERS, POS_ITERS: POS_ITERS, MAXV: MAXV };
+      if (o.MU != null) MU = o.MU;
+      if (o.GRAV != null) GRAV = o.GRAV;
+      if (o.POS_MAX != null) POS_MAX = o.POS_MAX;
+      if (o.POS_PERCENT != null) POS_PERCENT = o.POS_PERCENT;
+      if (o.SLOP != null) SLOP = o.SLOP;
+      if (o.REST != null) REST = o.REST;
+      if (o.VEL_ITERS != null) VEL_ITERS = o.VEL_ITERS;
+      if (o.POS_ITERS != null) POS_ITERS = o.POS_ITERS;
+      if (o.MAXV != null) MAXV = o.MAXV;
+      return { MU: MU, GRAV: GRAV, POS_MAX: POS_MAX, POS_PERCENT: POS_PERCENT, SLOP: SLOP, REST: REST, VEL_ITERS: VEL_ITERS, POS_ITERS: POS_ITERS, MAXV: MAXV };
+    },
     rect: function () { var r = stage.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
   };
 })();
