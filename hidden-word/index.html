@@ -104,7 +104,8 @@ h2.h2{font-size:21px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;color:
 .card p b{color:var(--gold-l)}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(216,178,106,.12)}
 .kv:last-child{border-bottom:0}
-.kv span{color:var(--dim)}
+.kv span{color:var(--dim);white-space:nowrap;flex:0 0 auto}
+.kv b{min-width:0;overflow-wrap:anywhere}
 .kv b{color:#f2ead8;font-variant-numeric:tabular-nums}
 .btn{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;
@@ -1202,7 +1203,7 @@ function hintCard(h, idx, cur){
   var pctCls = b.c === "danger" ? "pct danger" : (b.c === "hot" ? "pct hot" : "pct");
   var barCls = b.c === "danger" ? "danger" : (b.c === "hot" ? "hot" : "");
   return '<div class="ai-hint ' + (cur ? "cur" : "dim") + '" data-k="' + idx + '">' +
-    '<div class="k">HINT ' + (idx + 1) + ' / AI</div>' +
+    '<div class="k">' + (h.piece ? "PIECE HINT / AI" : "HINT " + (idx + 1) + " / AI") + '</div>' +
     '<div class="w">' + esc(h.w) + '<span class="' + pctCls + '">' + h.p + '%</span></div>' +
     '<div class="bar" style="margin-top:8px"><i class="' + barCls + '" style="width:' + Math.max(2, h.p) + '%"></i></div>' +
   '</div>';
@@ -1297,7 +1298,7 @@ function usePiece(){
   S.piece = Math.max(0, S.piece - 1);
   a.pieceUsed = true;
   var extra = extraHint(S.aiWord, a.hints);
-  if (extra && a.hints.length < 4) a.hints.push(extra);
+  if (extra && a.hints.length < 4){ extra.piece = true; a.hints.push(extra); }
   a.shown = a.hints.length;
   renderAIShown();
   renderChips();
@@ -1375,6 +1376,7 @@ function gradeOf(s){
 
 function screenFinal(){
   var isBest = saveBest();
+  $("roundTag").textContent = "FINAL";
   var r1 = S.res[1], r2 = S.res[2];
   view('' +
   '<section class="screen">' +
