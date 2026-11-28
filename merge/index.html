@@ -636,9 +636,10 @@
     var cs = [];
     for (i = 0; i < n; i++) {
       b = bodies[i];
-      if (b.x - b.r < 0) cs.push({ a: b, b: null, nx: 1, ny: 0 });
-      if (b.x + b.r > WORLD_W) cs.push({ a: b, b: null, nx: -1, ny: 0 });
-      if (b.y + b.r > WORLD_H) cs.push({ a: b, b: null, nx: 0, ny: -1 });
+      // 법선은 '벽 → 공' 방향. a(공)에 -n 방향 충격이 가해진다.
+      if (b.x - b.r < 0) cs.push({ a: b, b: null, nx: -1, ny: 0 });
+      if (b.x + b.r > WORLD_W) cs.push({ a: b, b: null, nx: 1, ny: 0 });
+      if (b.y + b.r > WORLD_H) cs.push({ a: b, b: null, nx: 0, ny: 1 });
     }
     for (i = 0; i < n; i++) {
       var a = bodies[i];
@@ -714,7 +715,7 @@
         b = bodies[i];
         if (b.x - b.r < 0) { b.x = b.r; if (b.vx < 0) b.vx = 0; }
         else if (b.x + b.r > WORLD_W) { b.x = WORLD_W - b.r; if (b.vx > 0) b.vx = 0; }
-        if (b.y + b.r > WORLD_H) { b.y = WORLD_H - b.r; if (b.vy > 0) { b.vy *= -0.02; } }
+        if (b.y + b.r > WORLD_H) { b.y = WORLD_H - b.r; }
         if (b.y - b.r < -400) b.y = -400 + b.r;
       }
       for (i = 0; i < n; i++) {
