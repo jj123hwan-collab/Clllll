@@ -340,13 +340,14 @@ h2.h2{font-size:21px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;color:
 .rtable td b{color:var(--gold-l);font-variant-numeric:tabular-nums}
 /* ---------- toast ---------- */
 #toast{
+  visibility:hidden;
   position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
   z-index:60;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:700;
   background:rgba(20,28,48,.96);border:1px solid var(--line2);color:var(--gold-l);
   opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
   box-shadow:0 8px 26px rgba(0,0,0,.5);
 }
-#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.show{visibility:visible;opacity:1;transform:translate(-50%,0)}
 /* ---------- overlay ---------- */
 #overlay{
   position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;
@@ -1037,9 +1038,13 @@ function guessFor(target, hints){
   var pool = TOPIC_WORDS[WORD[target].t] || [];
   for (var i = 0; i < pool.length; i++) if (cands.indexOf(pool[i]) < 0) cands.push(pool[i]);
 
+  var given = {};
+  for (var g = 0; g < hints.length; g++) given[clean(hints[g].w)] = 1;
+
   var tFit = -1, bestNon = null, bestNonFit = -1;
   for (var c = 0; c < cands.length; c++){
     var cd = cands[c], fit = 0;
+    if (cd !== target && given[cd]) continue;   /* 이미 낸 힌트는 정답이 아니다 */
     for (var h = 0; h < hints.length; h++){
       fit += candFit(cd, hints[h], target);
     }
@@ -1271,13 +1276,28 @@ function offerPiece(){
   $("aNote").textContent = "피스는 라운드마다 1개, 지금 쓰지 않으면 사라집니다";
 }
 
+function extraHint(target, existing){
+  var used = {}, pool = [], w, i;
+  for (i = 0; i < existing.length; i++) used[existing[i].w] = 1;
+  var rel = WORD[target].rel;
+  for (w in rel) if (rel.hasOwnProperty(w)) pool.push(w);
+  var same = TOPIC_WORDS[WORD[target].t] || [];
+  for (i = 0; i < same.length; i++) if (same[i] !== target && pool.indexOf(same[i]) < 0) pool.push(same[i]);
+  var best = null, bestP = 0;
+  for (i = 0; i < pool.length; i++){
+    if (used[pool[i]]) continue;
+    var p = sim(target, pool[i]);
+    if (p < 95 && p > bestP){ bestP = p; best = pool[i]; }
+  }
+  return best ? { w: best, p: bestP } : null;
+}
 function usePiece(){
   var a = S.attack;
   if (a.pieceUsed) return;
   S.piece = Math.max(0, S.piece - 1);
   a.pieceUsed = true;
-  var extra = buildAIHints(S.aiWord, 4);
-  if (extra.length >= 4 && a.hints.length < 4) a.hints.push(extra[3]);
+  var extra = extraHint(S.aiWord, a.hints);
+  if (extra && a.hints.length < 4) a.hints.push(extra);
   a.shown = a.hints.length;
   renderAIShown();
   renderChips();
@@ -1307,7 +1327,7 @@ function screenAttackResult(g){
       '<div class="card-t">공격 기록</div>' +
       '<div class="kv"><span>AI 히든 워드</span><b>' + esc(S.aiWord) + '</b></div>' +
       '<div class="kv"><span>내 답</span><b style="font-size:11.5px;text-align:right">' +
-        (S.attack.tries.length ? S.attack.tries.map(function(t){ return t.w + " " + t.p + "%"; }).join(" · ") : "-") + '</b></div>' +
+        (S.attack.tries.map(function(t){ return t.w + " " + t.p + "%"; }).concat(g.correct ? [g.guess + " 정답"] : []).join(" · ") || "-") + '</b></div>' +
       '<div class="kv"><span>정답 여부</span><b>' + (g.correct ? "적중" : "실패") + '</b></div>' +
     '</div>' +
     '<button class="btn primary" id="atkNext" style="margin-top:16px">' +
@@ -1337,7 +1357,7 @@ function endRound(){
   '</section>');
   $("nextBtn").addEventListener("click", function(){
     if (r === 1){
-      S.round = 2; S.piece = 1; updateBar();
+      S.round = 2; S.piece = 1; S.aiWord = null; updateBar();
       screenRoundIntro(2);
     } else {
       screenFinal();
